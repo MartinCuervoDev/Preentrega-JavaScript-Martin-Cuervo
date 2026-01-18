@@ -1,83 +1,209 @@
-const bienvenido = alert("Bienvenido");
-
-let pinGuardado = "1234";
+// ----------------- ESTADO -----------------
+const pinGuardado = "1234";
+let intentos = 3;
 let turnoReservado = "";
-let turnoDisponible = "16:00";
+const turnoDisponible = "16:00";
 
-function validarPin() {
-  for (let i = 2; i >= 0; i--) {
-    let ingreso = prompt("Ingrese su PIN");
-    if (pinGuardado === ingreso) {
-      alert(`Bienvenido a la peluquería`);
-      return true;
-    } else {
-      alert("Error. Te quedan " + i + " intentos");
-    }
-  }
-  return false;
+// Confirmación
+let accionPendiente = null; // "reservar" | "cancelar" | null
+
+// ----------------- UI -----------------
+const $ = (id) => document.getElementById(id);
+
+const loginCard = $("loginCard");
+const panelCard = $("panelCard");
+
+const pinInput = $("pinInput");
+const btnLogin = $("btnLogin");
+const triesLeft = $("triesLeft");
+
+const btnVerTurnos = $("btnVerTurnos");
+const btnReservar = $("btnReservar");
+const btnCancelar = $("btnCancelar");
+const btnMiTurno = $("btnMiTurno");
+const btnSalir = $("btnSalir");
+
+const btnSi = $("btnSi");
+const btnNo = $("btnNo");
+const confirmHint = $("confirmHint");
+
+const msg = $("msg");
+const loginMsg = $("loginMsg");
+
+// ----------------- Funciones -----------------
+function setLoginMensaje(texto, tipo = "") {
+  loginMsg.className = "";
+  if (tipo) loginMsg.classList.add(tipo);
+  loginMsg.textContent = texto;
 }
+
+function setMensaje(texto, tipo = "") {
+  msg.classList.remove("danger", "ok");
+  if (tipo) msg.classList.add(tipo);
+  msg.textContent = texto;
+}
+
 function mostrarPanel() {
-  let ingresoValido = validarPin();
-  if (ingresoValido) {
-    let opcion = prompt(
-      "Elegí una opción: \n 1- Ver turnos disponibles. \n 2- Reservar turno. \n 3- Cancelar turno. \n 4- Ver mi turno. \n Presioná X para salir."
-    );
-    while (opcion != "x") {
-      if (opcion == "1") {
-        verTurnos();
-      } else if (opcion == "2") {
-        reservarTurno();
-      } else if (opcion == "3") {
-        cancelarTurno();
-      } else if (opcion == "4") {
-				verMiTurno();
-	  }
-      opcion = prompt(
-        "Elegí una opción: \n 1- Ver turnos disponibles. \n 2- Reservar turno. \n 3- Cancelar turno. \n 4- Ver mi turno. \n Presioná X para salir."
-      );
-    }
-  } else {
-    alert("No pudiste ingresar, recupera tu PIN");
+  loginCard.classList.add("hidden");
+  panelCard.classList.remove("hidden");
+  setMensaje("", "ok");
+  activarPanel();
+}
+
+function activarPanel() {
+  setPanelEnabled(true);
+  limpiarConfirmacion();
+
+  btnSi.disabled = true;
+  btnNo.disabled = true;
+  confirmHint.classList.add("hidden");
+}
+
+function setPanelEnabled(enabled) {
+  const botones = [btnVerTurnos, btnReservar, btnCancelar, btnMiTurno, btnSalir];
+  botones.forEach((b) => (b.disabled = !enabled));
+}
+
+function pedirConfirmacion(accion) {
+  accionPendiente = accion;
+  btnSi.disabled = false;
+  btnNo.disabled = false;
+  confirmHint.classList.remove("hidden");
+
+  if (accion === "reservar") {
+    setMensaje(`¿Confirmás reservar el turno de las ${turnoDisponible}?`);
+  }
+  if (accion === "cancelar") {
+    setMensaje("¿Confirmás cancelar tu turno?");
   }
 }
-mostrarPanel();
 
-function verTurnos() {
+function limpiarConfirmacion() {
+  accionPendiente = null;
+  btnSi.disabled = true;
+  btnNo.disabled = true;
+  confirmHint.classList.add("hidden");
+}
+function volverAlInicio() {
+  // Reset de estado
+  intentos = 3;
+  turnoReservado = "";
+  accionPendiente = null;
+
+  // Reset UI login
+  pinInput.value = "";
+  pinInput.disabled = false;
+  btnLogin.disabled = false;
+  setLoginMensaje("");
+
+  // Ocultar panel / mostrar login
+  panelCard.classList.add("hidden");
+  loginCard.classList.remove("hidden");
+
+  // Limpiar panel
+  setMensaje("");
+}
+
+// ----------------- INIT -----------------
+setLoginMensaje("");
+
+// ----------------- LOGIN -----------------
+btnLogin.addEventListener("click", () => {
+  const ingreso = pinInput.value.trim();
+
+  if (ingreso === pinGuardado) {
+    setLoginMensaje("PIN correcto.", "ok");
+    mostrarPanel();
+    return;
+  }
+  intentos--;
+  setLoginMensaje(
+    `PIN incorrecto. Te quedan ${intentos} intento(s).`,"danger"
+  );
+
+  pinInput.value = "";
+  pinInput.focus();
+
+  if (intentos <= 0) {
+    setLoginMensaje("No pudiste ingresar. Recuperá tu PIN.", "danger");
+    btnLogin.disabled = true;
+    pinInput.disabled = true;
+  }
+});
+
+pinInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") btnLogin.click();
+});
+
+// ----------------- PANEL ACCIONES -----------------
+btnVerTurnos.addEventListener("click", () => {
+  limpiarConfirmacion();
+
   if (turnoReservado === "") {
-    alert("El turno disponible es: " + turnoDisponible);
+    setMensaje(`El turno disponible es: ${turnoDisponible}`);
   } else {
-    alert("No hay turnos disponibles. Ya reservaste el último turno disponible de las " + turnoReservado);
+    setMensaje(
+      `No hay turnos disponibles.\nYa reservaste el último turno disponible de las ${turnoReservado}`
+    );
   }
-}
+});
 
-function reservarTurno() {
-  if (turnoReservado != "") {
-    alert("Ya tenés un turno reservado. No podés reservar otro.");
+btnReservar.addEventListener("click", () => {
+  limpiarConfirmacion();
+
+  if (turnoReservado !== "") {
+    setMensaje(
+      "Ya tenés un turno reservado. No podés reservar otro.",
+      "danger"
+    );
     return;
   }
 
-  let confirmacion = prompt("¿Querés reservar ese turno? si/no");
-  if (confirmacion == "si") {
+  pedirConfirmacion("reservar");
+});
+
+btnCancelar.addEventListener("click", () => {
+  limpiarConfirmacion();
+
+  if (turnoReservado === "") {
+    setMensaje("No tenés turnos reservados para cancelar.", "danger");
+    return;
+  }
+
+  pedirConfirmacion("cancelar");
+});
+
+btnMiTurno.addEventListener("click", () => {
+  limpiarConfirmacion();
+
+  if (turnoReservado !== "") {
+    setMensaje(`Tu turno es a las: ${turnoReservado}`);
+  } else {
+    setMensaje("No tenés turnos reservados por el momento.");
+  }
+});
+
+btnSalir.addEventListener("click", () => {
+  volverAlInicio();
+});
+
+// ----------------- CONFIRMAR SÍ/NO -----------------
+btnSi.addEventListener("click", () => {
+  if (accionPendiente === "reservar") {
     turnoReservado = turnoDisponible;
-    alert("Tu turno se reservó correctamente");
-  } else {
-    alert("Lo siento, no tengo otro turno disponible en este momento");
-  }
-}
-
-function cancelarTurno() {
-  let cancelTurno = prompt("¿Querés cancelar el turno? si/no");
-  if (cancelTurno == "si") {
+    setMensaje("Tu turno se reservó correctamente.", "ok");
+  } else if (accionPendiente === "cancelar") {
     turnoReservado = "";
-    alert("Tu turno se canceló correctamente");
-  } else {
-    alert("Tu turno sigue reservado");
+    setMensaje("Tu turno se canceló correctamente.", "ok");
   }
-}
+  limpiarConfirmacion();
+});
 
-function verMiTurno() {
-	if (turnoReservado != "") {
-	alert ("Tu turno es a las: "+ turnoReservado);
-} else {
-	alert ("No tenés turnos reservados por el momento")
-}}
+btnNo.addEventListener("click", () => {
+  if (accionPendiente === "reservar") {
+    setMensaje("Lo siento, no tengo otro turno disponible en este momento.");
+  } else if (accionPendiente === "cancelar") {
+    setMensaje("Tu turno sigue reservado.");
+  }
+  limpiarConfirmacion();
+});

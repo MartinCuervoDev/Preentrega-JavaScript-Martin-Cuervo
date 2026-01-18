@@ -1,14 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Preentrega JavaScript </title>
-    <h1>Preentrega JavaScript</h1>
-    <hr>
-    <h2>Estudiante: Martin Cuervo</h2>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turnero Peluquería</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <script src="main.js" defer></script>
+  <h1>Preentrega JavaScript</h1>
+  <hr />
+  <h2>Estudiante: Martin Cuervo</h2>
+  <p>Descripción: el proyecto consiste en un turnero de peluquería</p>
+
+  <!-- LOGIN: se ve al inicio -->
+  <div class="card" id="loginCard">
+    <h2 class="pelu">Bienvenido a Martín Cuervo Peluquería</h2>
+    <h3>Ingreso</h3>
+    <p>Ingresá tu PIN para entrar.</p>
+
+    <div class="row">
+      <input id="pinInput" type="password" placeholder="PIN"/>
+      <button id="btnLogin">Ingresar</button>
+    </div>
+
+    <span id="triesLeft"></span>
+    <div id="loginMsg"></div>
+  </div>
+
+  <!-- PANEL: arranca oculto -->
+  <div class="card hidden" id="panelCard">
+    <h2 class="pelu"> Peluquería Martín Cuervo</h2>
+    <h3>Panel</h3>
+
+
+    <div class="row">
+      <button id="btnVerTurnos">1) Ver turnos disponibles</button>
+      <button id="btnReservar">2) Reservar turno</button>
+      <button id="btnCancelar">3) Cancelar turno</button>
+      <button id="btnMiTurno">4) Ver mi turno</button>
+      <button id="btnSalir">Salir</button>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <strong>Confirmación:</strong>
+      <button id="btnSi" disabled>Sí</button>
+      <button id="btnNo" disabled>No</button>
+      <span id="confirmHint" class="hidden">Usá Sí/No para confirmar la acción.</span>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script src="main.js" defer></script>
 </body>
 </html>
